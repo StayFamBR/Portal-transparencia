@@ -339,18 +339,3 @@ else:
     df_show = df_filt[["Mês", "Data", "Tipo", "Descrição", "Valor", "Comprovante"]].copy()
     df_show["Valor"] = df_show["Valor"].apply(formatar_brl)
     st.dataframe(df_show, use_container_width=True, hide_index=True)
-e.update_layout(
-        height=360,
-        margin=dict(l=10, r=10, t=20, b=10),
-        yaxis_title="R$",
-    )
-    st.plotly_chart(fig_line, use_container_width=True)
-
-# Tabela de lançamentos
-st.subheader("Extrato detalhado")
-if df_filt.empty:
-    st.info("Nenhum registro corresponde aos filtros selecionados.")
-else:
-    df_show = df_filt[["Mês", "Data", "Tipo", "Descrição", "Valor", "Comprovante"]].copy()
-    df_show["Valor"] = df_show["Valor"].apply(formatar_brl)
-    st.dataframe(df_show, use_container_width=True, hide_index=True)
