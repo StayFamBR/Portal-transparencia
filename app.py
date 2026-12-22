@@ -72,7 +72,7 @@ div[class*="viewerBadge"],
 footer {
   display: none !important;
   visibility: hidden !important;
-}
+}}
 </style>
 """, unsafe_allow_html=True)
 
