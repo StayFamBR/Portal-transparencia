@@ -2,37 +2,40 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewpoint" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal da Transparência</title>
   <style>
-    body{font-family:Arial,sans-serif;background:#f6f7f9;color:#14181f;margin:0;padding:16px}
-    .box{max-width:960px;margin:0 auto;background:#fff;border:1px solid #e3e7ee;border-radius:10px;padding:18px}
-    h1{font-size:20px;margin:0 0 6px}
-    .sub{color:#5c6573;font-size:13px;margin-bottom:14px}
-    .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-    button,select,input{padding:8px 12px;border:1px solid #d5dbe3;border-radius:7px;font-size:14px;background:#fff}
-    button.on{background:#111827;color:#fff;border-color:#111827}
-    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
-    .kpi{border:1px solid #e3e7ee;border-radius:8px;padding:12px}
-    .kpi b{display:block;font-size:18px;margin-top:4px}
-    .pos{color:#15803d}.neg{color:#b91c1c}
-    table{width:100%;border-collapse:collapse;font-size:13px}
-    th,td{padding:8px;border-bottom:1px solid #e3e7ee;text-align:left}
-    th{background:#f8fafc}
-    .wrap{overflow-x:auto}
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f6f7f9; color: #14181f; margin: 0; padding: 16px; }
+    .box { max-width: 980px; margin: 0 auto; background: #fff; border: 1px solid #e3e7ee; border-radius: 10px; padding: 18px; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .sub { color: #5c6573; font-size: 13px; margin-bottom: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    button, select, input { padding: 8px 12px; border: 1px solid #d5dbe3; border-radius: 7px; font-size: 14px; background: #fff; }
+    button.on { background: #111827; color: #fff; border-color: #111827; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { border: 1px solid #e3e7ee; border-radius: 8px; padding: 12px; }
+    .kpi b { display: block; font-size: 18px; margin-top: 4px; }
+    .pos { color: #15803d; } .neg { color: #b91c1c; }
+    .wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px; border-bottom: 1px solid #e3e7ee; text-align: left; }
+    th { background: #f8fafc; }
+    .status { font-size: 13px; color: #5c6573; margin-bottom: 10px; }
   </style>
 </head>
 <body>
 <div class="box">
   <h1>Portal da Transparência</h1>
-  <div class="sub">Prestação de contas automática</div>
+  <div class="sub">Prestação de contas automática via Google Sheets</div>
   <div class="row">
-    <button id="b25" onclick="setYear(2025)">2025</button>
-    <button id="b26" class="on" onclick="setYear(2026)">2026</button>
-    <select id="fMes" onchange="render()"><option value="">Todos os meses</option></select>
-    <select id="fTipo" onchange="render()"><option value="">Tudo</option><option>Entrada</option><option>Saída</option></select>
-    <input id="fBusca" oninput="render()" placeholder="Buscar..." />
+    <button id="b26" class="on" onclick="setYear('2026')">2026</button>
+    <button id="b25" onclick="setYear('2025')">2025</button>
+    <select id="fMes" onchange="render()"><option value="Todos">Todos os meses</option></select>
+    <select id="fTipo" onchange="render()"><option value="Todos">Tudo</option><option>Entrada</option><option>Saída</option></select>
+    <input id="fBusca" oninput="render()" placeholder="Buscar descrição..." />
   </div>
+  <div class="status" id="status">Carregando planilhas...</div>
   <div class="kpis" id="kpis"></div>
   <div class="wrap">
     <table>
@@ -42,58 +45,122 @@
   </div>
 </div>
 <script>
-// COLE OS LINKS AQUI:
-const URL_2025 = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRvD1Pv6nb645t9Tvba2XtnJ3Qtwx3RtYKFQcOQGeKw5VLcuXbDUdeK6q-K92mzX5dseZ6WIyDRPgI0/pub?output=csv";
-const URL_2026 = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRq1KItBcgM6VSqkTR6gg2ZgzHQmQEMpU2SJL8BnVGHhVIPAGypg8QzwEb1rkM0ESCPiI8ScPCX2sjr/pub?output=csv";
+const URLS = {
+  "2025": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRvD1Pv6nb645t9Tvba2XtnJ3Qtwx3RtYKFQcOQGeKw5VLcuXbDUdeK6q-K92mzX5dseZ6WIyDRPgI0/pub?output=csv",
+  "2026": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRq1KItBcgM6VSqkTR6gg2ZgzHQmQEMpU2SJL8BnVGHhVIPAGypg8QzwEb1rkM0ESCPiI8ScPCX2sjr/pub?output=csv"
+};
+const MESES = ["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
+const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function parseCSV(text) {
-  return text.trim().split("\n").map(row => {
-    const cols = row.split(",");
-    const val = parseFloat(cols[4]);
-    return { mes: cols[0], data: cols[1], tipo: cols[2], desc: cols[3], valor: isNaN(val) ? 0 : val };
-  });
+  const rows = [], cur = [];
+  let val = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i], n = text[i + 1];
+    if (c === '"' && inQ && n === '"') { val += '"'; i++; }
+    else if (c === '"') inQ = !inQ;
+    else if (c === "," && !inQ) { cur.push(val); val = ""; }
+    else if ((c === "\n" || c === "\r") && !inQ) {
+      if (c === "\r" && n === "\n") i++;
+      cur.push(val); rows.push(cur.splice(0)); val = "";
+    } else val += c;
+  }
+  if (val.length || cur.length) { cur.push(val); rows.push(cur); }
+  return rows;
 }
 
-let DATA = { 2025: [], 2026: [] };
-let year = 2026;
-const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+function parseNum(s) {
+  if (!s) return null;
+  const clean = String(s).trim().replace(/R\$/g, "").replace(/\s+/g, "").replace(/\./g, "").replace(",", ".");
+  const n = parseFloat(clean);
+  return Number.isNaN(n) ? null : n;
+}
 
-async function carregar() {
+function parseBlocos(csvText) {
+  const rows = parseCSV(csvText);
+  const items = [], saldos = {};
+  for (let r = 0; r < rows.length; r++) {
+    for (let c = 0; c < rows[r].length; c++) {
+      const m = (rows[r][c] || "").trim().toUpperCase();
+      if (!MESES.includes(m)) continue;
+      const mesLabel = m[0] + m.slice(1).toLowerCase();
+      let colSaidas = c + 5, dentro = false;
+      for (let i = r + 1; i < rows.length; i++) {
+        const row = rows[i];
+        const head = (row[c] || "").trim().toUpperCase();
+        if (MESES.includes(head)) break;
+        if (head === "NOME") {
+          dentro = true;
+          for (let off = 3; off <= 8; off++) {
+            if ((row[c + off] || "").trim().toUpperCase() === "NOME") { colSaidas = c + off; break; }
+          }
+          continue;
+        }
+        if (!dentro) continue;
+        if (head === "SALDO" || head === "TOTAL") {
+          const sVal = parseNum(row[c + 1]);
+          if (sVal !== null) saldos[mesLabel] = sVal;
+        } else {
+          const eNome = (row[c] || "").trim(), eVal = parseNum(row[c + 1]), eData = (row[c + 2] || "").trim();
+          if (eNome && eVal !== null) items.push({ mes: mesLabel, data: eData || "—", tipo: "Entrada", desc: eNome, valor: eVal });
+        }
+        let sOff = colSaidas;
+        if (!(row[sOff] || "").trim()) {
+          for (const ex of [1, 2]) {
+            if ((row[sOff + ex] || "").trim() && parseNum(row[sOff + ex + 1]) !== null) { sOff += ex; break; }
+          }
+        }
+        const sNome = (row[sOff] || "").trim(), sVal = parseNum(row[sOff + 1]), sData = (row[sOff + 2] || "").trim();
+        if (sNome && sVal !== null && !["SALDO", "TOTAL", "NOME"].includes(sNome.toUpperCase())) {
+          items.push({ mes: mesLabel, data: sData || "—", tipo: "Saída", desc: sNome, valor: sVal });
+        }
+      }
+    }
+  }
+  return { items, saldos };
+}
+
+const STORE = {};
+let anoAtual = "2026";
+
+async function loadAll() {
   try {
-    const [res25, res26] = await Promise.all([ fetch(URL_2025).then(r => r.text()), fetch(URL_2026).then(r => r.text()) ]);
-    DATA[2025] = parseCSV(res25);
-    DATA[2026] = parseCSV(res26);
-    setYear(2026);
-  } catch(e) {
-    console.error("Erro ao buscar as planilhas", e);
+    const [r25, r26] = await Promise.all([fetch(URLS["2025"]).then(r => r.text()), fetch(URLS["2026"]).then(r => r.text())]);
+    STORE["2025"] = parseBlocos(r25);
+    STORE["2026"] = parseBlocos(r26);
+    status.textContent = "Dados sincronizados com o Google Sheets.";
+    setYear("2026");
+  } catch (e) {
+    status.textContent = "Falha ao carregar CSV do Google Sheets. Verifique se os links estão publicados na web.";
   }
 }
 
 function setYear(y) {
-  year = y;
-  b25.classList.toggle("on", y === 2025);
-  b26.classList.toggle("on", y === 2026);
+  anoAtual = y;
+  b26.classList.toggle("on", y === "2026");
+  b25.classList.toggle("on", y === "2025");
+  const meses = [...new Set((STORE[y]?.items || []).map(i => i.mes))];
+  fMes.innerHTML = '<option value="Todos">Todos os meses</option>' + meses.map(m => `<option>${m}</option>`).join("");
   render();
 }
 
 function render() {
-  const d = DATA[year] || [];
-  const e = d.filter(r => r.tipo === "Entrada").reduce((a, r) => a + r.valor, 0);
-  const s = Math.abs(d.filter(r => r.tipo === "Saída").reduce((a, r) => a + r.valor, 0));
-  const bal = e - s;
-
+  const data = STORE[anoAtual] || { items: [], saldos: {} };
+  const mes = fMes.value, tipo = fTipo.value, q = fBusca.value.trim().toLowerCase();
+  const list = data.items.filter(i => (mes === "Todos" || i.mes === mes) && (tipo === "Todos" || i.tipo === tipo) && (!q || i.desc.toLowerCase().includes(q)));
+  const ent = list.filter(i => i.tipo === "Entrada").reduce((a, b) => a + b.valor, 0);
+  const sai = Math.abs(list.filter(i => i.tipo === "Saída").reduce((a, b) => a + b.valor, 0));
+  const saldo = (mes !== "Todos" && data.saldos[mes] !== undefined) ? data.saldos[mes] : (ent - sai);
   kpis.innerHTML = `
-    <div class="kpi"><span>Arrecadado</span><b class="pos">${brl(e)}</b></div>
-    <div class="kpi"><span>Gasto</span><b class="neg">${brl(s)}</b></div>
-    <div class="kpi"><span>Saldo</span><b class="${bal >= 0 ? "pos" : "neg"}">${brl(bal)}</b></div>`;
-
-  const m = fMes.value, t = fTipo.value, q = fBusca.value.trim().toLowerCase();
-  const list = d.filter(r => (!m || r.mes === m) && (!t || r.tipo === t) && (!q || r.desc.toLowerCase().includes(q)));
-  
-  tb.innerHTML = list.length ? list.map(r => `<tr><td>${r.mes}</td><td>${r.data || "—"}</td><td>${r.tipo}</td><td>${r.desc}</td><td class="${r.valor >= 0 ? "pos" : "neg"}">${brl(r.valor)}</td></tr>`).join("") : '<tr><td colspan="5">Sem registros.</td></tr>';
+    <div class="kpi"><span>Total Arrecadado</span><b class="pos">${brl(ent)}</b></div>
+    <div class="kpi"><span>Total Gasto</span><b class="neg">${brl(sai)}</b></div>
+    <div class="kpi"><span>Saldo</span><b class="${saldo >= 0 ? "pos" : "neg"}">${brl(saldo)}</b></div>`;
+  tb.innerHTML = list.length
+    ? list.map(i => `<tr><td>${i.mes}</td><td>${i.data}</td><td>${i.tipo}</td><td>${i.desc}</td><td class="${i.valor >= 0 ? "pos" : "neg"}">${brl(i.valor)}</td></tr>`).join("")
+    : '<tr><td colspan="5">Sem registros para o filtro selecionado.</td></tr>';
 }
 
-carregar();
+loadAll();
 </script>
 </body>
 </html>
