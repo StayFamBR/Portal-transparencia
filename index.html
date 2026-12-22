@@ -78,7 +78,7 @@ function parseNum(s) {
 
 function parseBlocos(csvText) {
   const rows = parseCSV(csvText);
-  const items = [], saldos = {};
+  const items = [], saldos = {}, totais = {};
   for (let r = 0; r < rows.length; r++) {
     for (let c = 0; c < rows[r].length; c++) {
       const m = (rows[r][c] || "").trim().toUpperCase();
@@ -89,6 +89,17 @@ function parseBlocos(csvText) {
         const row = rows[i];
         const head = (row[c] || "").trim().toUpperCase();
         if (MESES.includes(head)) break;
+
+        const linhaTexto = row.slice(c, c + 9).join(" ").toUpperCase();
+        if (linhaTexto.includes("TOTAL ARRECADO") || linhaTexto.includes("TOTAL ARRECADADO")) {
+          const entTot = parseNum(row[c + 1]);
+          const saiTot = parseNum(row[c + 6]);
+          totais[mesLabel] = {
+            ent: entTot !== null ? Math.abs(entTot) : null,
+            sai: saiTot !== null ? Math.abs(saiTot) : null
+          };
+        }
+
         if (head === "NOME") {
           dentro = true;
           for (let off = 3; off <= 8; off++) {
@@ -97,6 +108,7 @@ function parseBlocos(csvText) {
           continue;
         }
         if (!dentro) continue;
+
         if (head === "SALDO" || head === "TOTAL") {
           const sVal = parseNum(row[c + 1]);
           if (sVal !== null) saldos[mesLabel] = sVal;
@@ -104,6 +116,7 @@ function parseBlocos(csvText) {
           const eNome = (row[c] || "").trim(), eVal = parseNum(row[c + 1]), eData = (row[c + 2] || "").trim();
           if (eNome && eVal !== null) items.push({ mes: mesLabel, data: eData || "—", tipo: "Entrada", desc: eNome, valor: eVal });
         }
+
         let sOff = colSaidas;
         if (!(row[sOff] || "").trim()) {
           for (const ex of [1, 2]) {
@@ -117,7 +130,7 @@ function parseBlocos(csvText) {
       }
     }
   }
-  return { items, saldos };
+  return { items, saldos, totais };
 }
 
 const STORE = {};
@@ -145,12 +158,27 @@ function setYear(y) {
 }
 
 function render() {
-  const data = STORE[anoAtual] || { items: [], saldos: {} };
+  const data = STORE[anoAtual] || { items: [], saldos: {}, totais: {} };
   const mes = fMes.value, tipo = fTipo.value, q = fBusca.value.trim().toLowerCase();
   const list = data.items.filter(i => (mes === "Todos" || i.mes === mes) && (tipo === "Todos" || i.tipo === tipo) && (!q || i.desc.toLowerCase().includes(q)));
-  const ent = list.filter(i => i.tipo === "Entrada").reduce((a, b) => a + b.valor, 0);
-  const sai = Math.abs(list.filter(i => i.tipo === "Saída").reduce((a, b) => a + b.valor, 0));
-  const saldo = (mes !== "Todos" && data.saldos[mes] !== undefined) ? data.saldos[mes] : (ent - sai);
+
+  let ent, sai, saldo;
+  if (mes !== "Todos" && tipo === "Todos" && !q && data.totais[mes]) {
+    ent = data.totais[mes].ent ?? list.filter(i => i.tipo === "Entrada").reduce((a, b) => a + b.valor, 0);
+    sai = data.totais[mes].sai ?? Math.abs(list.filter(i => i.tipo === "Saída").reduce((a, b) => a + b.valor, 0));
+  } else {
+    ent = list.filter(i => i.tipo === "Entrada").reduce((a, b) => a + b.valor, 0);
+    sai = Math.abs(list.filter(i => i.tipo === "Saída").reduce((a, b) => a + b.valor, 0));
+  }
+
+  if (mes !== "Todos" && data.saldos[mes] !== undefined) {
+    saldo = data.saldos[mes];
+  } else {
+    const mesesComSaldo = Object.keys(data.saldos);
+    const ultimoMes = mesesComSaldo[mesesComSaldo.length - 1];
+    saldo = ultimoMes !== undefined ? data.saldos[ultimoMes] : (ent - sai);
+  }
+
   kpis.innerHTML = `
     <div class="kpi"><span>Total Arrecadado</span><b class="pos">${brl(ent)}</b></div>
     <div class="kpi"><span>Total Gasto</span><b class="neg">${brl(sai)}</b></div>
