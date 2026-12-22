@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewpoint" content="width=device-width, initial-scale=1.0" />
   <title>Portal da Transparência</title>
   <style>
     body{font-family:Arial,sans-serif;background:#f6f7f9;color:#14181f;margin:0;padding:16px}
@@ -25,7 +25,7 @@
 <body>
 <div class="box">
   <h1>Portal da Transparência</h1>
-  <div class="sub">Prestação de contas • <a id="drive" href="#" target="_blank">Pasta de comprovantes</a></div>
+  <div class="sub">Prestação de contas automática</div>
   <div class="row">
     <button id="b25" onclick="setYear(2025)">2025</button>
     <button id="b26" class="on" onclick="setYear(2026)">2026</button>
@@ -42,89 +42,58 @@
   </div>
 </div>
 <script>
-const DATA={
-  2025:{
-    drive:"https://drive.google.com/drive/folders/14atPa1OiPet_ypVpptyUJ4blnEVM8ACT",
-    sum:[{m:"Agosto",e:562.46,s:342.7},{m:"Setembro",e:2.12,s:163.6},{m:"Outubro",e:65.28,s:122.7},{m:"Novembro",e:658.9,s:327.39},{m:"Dezembro",e:1008.28,s:380.14}],
-    rows:[
-      ["Agosto","2025-08-18","Entrada","SALDO CONTA ANTIGA",559.86],["Agosto","2025-08-22","Entrada","Devolução",2.6],
-      ["Agosto","2025-08-18","Saída","projetostream",-40.9],["Agosto","2025-08-21","Saída","Itunes",-220],
-      ["Agosto","2025-08-21","Saída","Vila stay 1",-40.9],["Agosto","2025-08-26","Saída","Vila stay 2",-40.9],
-      ["Setembro","","Entrada","Rendimento",2.12],["Setembro","2025-09-14","Saída","stayfambr",-40.9],
-      ["Setembro","2025-09-18","Saída","projetostream",-40.9],["Setembro","2024-09-21","Saída","Vila Stay 1",-40.9],
-      ["Setembro","2025-09-26","Saída","vila stay Br 2",-40.9],["Outubro","2025-10-18","Entrada","🦦",30],
-      ["Outubro","2025-10-24","Entrada","🦦",35],["Outubro","","Entrada","Rendimento",0.28],
-      ["Outubro","2025-10-15","Saída","stayfambr",-40.9],["Outubro","2025-10-18","Saída","projetostream",-40.9],
-      ["Outubro","2024-10-25","Saída","Vila Stay 1",-40.9],["Novembro","2025-11-01","Entrada","🦦",40.9],
-      ["Novembro","2025-11-03","Entrada","Natan",14],["Novembro","2025-11-03","Entrada","M",14],
-      ["Novembro","2025-11-03","Entrada","😇",50],["Novembro","2025-11-10","Entrada","T",40],
-      ["Novembro","2025-11-12","Entrada","Rifa 1",500],["Novembro","2025-11-01","Saída","vila stay Br 2",-40.9],
-      ["Novembro","2025-11-12","Saída","álbum do it (Rifa)",-86.99],["Novembro","2025-11-21","Saída","Vila Stay3",-40.9],
-      ["Novembro","2025-11-21","Saída","vila stay 1",-40.9],["Novembro","2025-11-21","Saída","financiamento it",-35.9],
-      ["Novembro","2025-11-26","Saída","vila stay Br 2",-40.9],["Novembro","2025-11-28","Saída","projetostream",-40.9],
-      ["Dezembro","2025-11-03","Entrada","Rifa 2",988],["Dezembro","2025-12-05","Entrada","🦁",10],
-      ["Dezembro","","Entrada","rendimento",10.28],["Dezembro","","Entrada","TOTAL",960.51],
-      ["Dezembro","2025-12-12","Saída","álbum do it (Rifa)",-175.54],["Dezembro","2025-12-13","Saída","Mixtape e hellevator",-81.9],
-      ["Dezembro","2024-11-21","Saída","Vila Stay3",-40.9],["Dezembro","2025-11-21","Saída","vilastaybr1",-40.9],
-      ["Dezembro","2024-12-26","Saída","vila stay Br 2",-40.9]
-    ]
-  },
-  2026:{
-    drive:"https://drive.google.com/drive/folders/14atPa1OiPet_ypVpptyUJ4blnEVM8ACT",
-    sum:[{m:"Janeiro",e:11.51,s:163.6},{m:"Fevereiro",e:44.46,s:658.1},{m:"Março",e:785.25,s:369.08},{m:"Abril",e:3.88,s:368.1},{m:"Maio",e:204.09,s:368.1}],
-    rows:[
-      ["Janeiro","","Entrada","Rendimento",11.51],["Janeiro","2026-01-05","Saída","projetostream",-40.9],
-      ["Janeiro","2026-01-21","Saída","Vila Stay3",-40.9],["Janeiro","2026-01-21","Saída","vilastaybr1",-40.9],
-      ["Janeiro","2026-01-26","Saída","vila stay Br 2",-40.9],["Fevereiro","2026-02-26","Entrada","Stefany",40.6],
-      ["Fevereiro","","Entrada","Rendimento",3.86],["Fevereiro","2026-02-06","Saída","projetostream",-40.9],
-      ["Fevereiro","2026-02-13","Saída","Prestação de conta mon",-494.5],["Fevereiro","2026-02-21","Saída","Vila Stay3",-40.9],
-      ["Fevereiro","2026-02-21","Saída","vilastaybr1",-40.9],["Fevereiro","2026-02-26","Saída","vila stay Br 2",-40.9],
-      ["Março","2026-03-09","Entrada","Miranda",40],["Março","2026-03-20","Entrada","SKZCBGUIDE",703.62],
-      ["Março","2026-03-31","Entrada","Stefany",41],["Março","","Entrada","rendimento",0.63],
-      ["Março","2026-03-02","Saída","projetostream",-41.88],["Março","2026-03-20","Saída","Mixtape",-40.9],
-      ["Março","2026-03-20","Saída","Hellevator",-40.9],["Março","2026-03-20","Saída","Stayfam",-40.9],
-      ["Março","2026-02-21","Saída","Vila Stay3",-40.9],["Março","2026-02-21","Saída","vilastaybr1",-40.9],
-      ["Março","2026-03-25","Saída","Família Brstay",-40.9],["Março","2026-03-26","Saída","vila stay Br 2",-40.9],
-      ["Março","2026-03-30","Saída","projetostream",-40.9],["Abril","","Entrada","Rendimento",3.88],
-      ["Abril","2026-04-04","Saída","Mon conta",-40.9],["Abril","2026-04-07","Saída","Mixtape",-40.9],
-      ["Abril","2026-04-07","Saída","Hellevator",-40.9],["Abril","2026-04-14","Saída","StayFambr",-40.9],
-      ["Abril","2026-04-18","Saída","Projeto Strem",-40.9],["Abril","2026-04-21","Saída","Vila Stay3",-40.9],
-      ["Abril","2026-04-21","Saída","vilastaybr1",-40.9],["Abril","2026-04-25","Saída","Família Brstay",-40.9],
-      ["Abril","2026-04-26","Saída","vila stay Br 2",-40.9],["Maio","","Entrada","Rendimento",1.09],
-      ["Maio","2026-05-05","Entrada","Miranda",80],["Maio","2026-05-05","Entrada","Stefany",41],
-      ["Maio","2026-05-12","Entrada","Anemia",41],["Maio","2026-05-12","Entrada","Raissa",41],
-      ["Maio","2026-05-04","Saída","Mon conta",-40.9],["Maio","2026-05-07","Saída","Mixtape",-40.9],
-      ["Maio","2026-05-07","Saída","Hellevator",-40.9],["Maio","2026-05-14","Saída","StayFambr",-40.9],
-      ["Maio","2026-05-18","Saída","Projeto Strem",-40.9],["Maio","2026-05-21","Saída","Vila Stay3",-40.9],
-      ["Maio","2026-05-21","Saída","vilastaybr1",-40.9],["Maio","2026-05-25","Saída","Família Brstay",-40.9],
-      ["Maio","2026-05-26","Saída","vila stay Br 2",-40.9]
-    ]
+// COLE OS LINKS AQUI:
+const URL_2025 = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRvD1Pv6nb645t9Tvba2XtnJ3Qtwx3RtYKFQcOQGeKw5VLcuXbDUdeK6q-K92mzX5dseZ6WIyDRPgI0/pub?output=csv";
+const URL_2026 = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRq1KItBcgM6VSqkTR6gg2ZgzHQmQEMpU2SJL8BnVGHhVIPAGypg8QzwEb1rkM0ESCPiI8ScPCX2sjr/pub?output=csv";
+
+function parseCSV(text) {
+  return text.trim().split("\n").map(row => {
+    const cols = row.split(",");
+    const val = parseFloat(cols[4]);
+    return { mes: cols[0], data: cols[1], tipo: cols[2], desc: cols[3], valor: isNaN(val) ? 0 : val };
+  });
+}
+
+let DATA = { 2025: [], 2026: [] };
+let year = 2026;
+const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+async function carregar() {
+  try {
+    const [res25, res26] = await Promise.all([ fetch(URL_2025).then(r => r.text()), fetch(URL_2026).then(r => r.text()) ]);
+    DATA[2025] = parseCSV(res25);
+    DATA[2026] = parseCSV(res26);
+    setYear(2026);
+  } catch(e) {
+    console.error("Erro ao buscar as planilhas", e);
   }
-};
-let year=2026;
-const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-function setYear(y){
-  year=y;
-  b25.classList.toggle("on",y===2025);
-  b26.classList.toggle("on",y===2026);
-  const prev=fMes.value;
-  fMes.innerHTML='<option value="">Todos os meses</option>'+DATA[y].sum.map(x=>`<option>${x.m}</option>`).join("");
-  if([...fMes.options].some(o=>o.value===prev))fMes.value=prev;
+}
+
+function setYear(y) {
+  year = y;
+  b25.classList.toggle("on", y === 2025);
+  b26.classList.toggle("on", y === 2026);
   render();
 }
-function render(){
-  const d=DATA[year];
-  drive.href=d.drive;
-  const e=d.sum.reduce((a,x)=>a+x.e,0),s=d.sum.reduce((a,x)=>a+x.s,0),bal=e-s;
-  kpis.innerHTML=`
+
+function render() {
+  const d = DATA[year] || [];
+  const e = d.filter(r => r.tipo === "Entrada").reduce((a, r) => a + r.valor, 0);
+  const s = Math.abs(d.filter(r => r.tipo === "Saída").reduce((a, r) => a + r.valor, 0));
+  const bal = e - s;
+
+  kpis.innerHTML = `
     <div class="kpi"><span>Arrecadado</span><b class="pos">${brl(e)}</b></div>
     <div class="kpi"><span>Gasto</span><b class="neg">${brl(s)}</b></div>
-    <div class="kpi"><span>Saldo</span><b class="${bal>=0?"pos":"neg"}">${brl(bal)}</b></div>`;
-  const m=fMes.value,t=fTipo.value,q=fBusca.value.trim().toLowerCase();
-  const list=d.rows.filter(r=>(!m||r[0]===m)&&(!t||r[2]===t)&&(!q||r[3].toLowerCase().includes(q)));
-  tb.innerHTML=list.length?list.map(r=>`<tr><td>${r[0]}</td><td>${r[1]||"—"}</td><td>${r[2]}</td><td>${r[3]}</td><td class="${r[4]>=0?"pos":"neg"}">${brl(r[4])}</td></tr>`).join(""):'<tr><td colspan="5">Sem registros.</td></tr>';
+    <div class="kpi"><span>Saldo</span><b class="${bal >= 0 ? "pos" : "neg"}">${brl(bal)}</b></div>`;
+
+  const m = fMes.value, t = fTipo.value, q = fBusca.value.trim().toLowerCase();
+  const list = d.filter(r => (!m || r.mes === m) && (!t || r.tipo === t) && (!q || r.desc.toLowerCase().includes(q)));
+  
+  tb.innerHTML = list.length ? list.map(r => `<tr><td>${r.mes}</td><td>${r.data || "—"}</td><td>${r.tipo}</td><td>${r.desc}</td><td class="${r.valor >= 0 ? "pos" : "neg"}">${brl(r.valor)}</td></tr>`).join("") : '<tr><td colspan="5">Sem registros.</td></tr>';
 }
-setYear(2026);
+
+carregar();
 </script>
 </body>
 </html>
