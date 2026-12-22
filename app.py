@@ -66,7 +66,7 @@ st.markdown(f"""
     border-radius: 12px;
     padding: 6px;
   }}
-  [data-testid="stToolbar"],
+[data-testid="stToolbar"],
 .viewerBadge_container__r5tak,
 div[class*="viewerBadge"],
 footer {
