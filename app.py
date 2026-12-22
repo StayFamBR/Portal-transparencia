@@ -1,20 +1,78 @@
 import csv
 import io
+from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import requests
 import streamlit as st
 
 st.set_page_config(
-    page_title="Portal da Transparência",
+    page_title="Portal da Transparência (StayFam BR)",
+    page_icon="assets/logo.jpg" if Path("assets/logo.jpg").exists() else None,
     layout="wide",
 )
+
+# ==========================================
+# PERSONALIZAÇÃO RÁPIDA (edite só aqui!)
+# ==========================================
+TITULO = "Portal da Transparência (StayFam BR)"
+BIO_FANBASE = """
+Espaço dedicado à prestação de contas da **StayFam BR**.
+Aqui você acompanha as entradas, saídas, projetos de stream, rifas e comprovantes atualizados.
+"""
+INFO_EXTRA = "Dúvidas ou comprovantes? Confira a pasta oficial no Google Drive abaixo."
+LOGO_PATH = Path("assets/logo.jpg")
+
+# Cores baseadas na sua logo
+COR_FUNDO = "#F2F7F0"
+COR_CARD = "#FFFFFF"
+COR_BORDA = "#CFE0C8"
+COR_TEXTO = "#111111"
+COR_ENTRADA = "#1E7E34"
+COR_SAIDA = "#B91C1C"
+COR_LINHA_SALDO = "#111111"
+
+st.markdown(f"""
+<style>
+  .stApp {{
+    background-color: {COR_FUNDO};
+    color: {COR_TEXTO};
+  }}
+  div[data-testid="stMetric"] {{
+    background-color: {COR_CARD};
+    border: 1.5px solid {COR_BORDA};
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }}
+  .bio-box {{
+    background-color: #E4F0DF;
+    border-left: 4px solid {COR_TEXTO};
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 8px;
+    margin-bottom: 18px;
+    font-size: 15px;
+    line-height: 1.5;
+  }}
+  .stLinkButton > a {{
+    border-radius: 10px;
+    border: 1.5px solid {COR_TEXTO};
+    font-weight: 600;
+  }}
+  div[data-testid="stDataFrame"] {{
+    background-color: {COR_CARD};
+    border: 1px solid {COR_BORDA};
+    border-radius: 12px;
+    padding: 6px;
+  }}
+</style>
+""", unsafe_allow_html=True)
 
 URLS = {
     "2026": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRq1KItBcgM6VSqkTR6gg2ZgzHQmQEMpU2SJL8BnVGHhVIPAGypg8QzwEb1rkM0ESCPiI8ScPCX2sjr/pub?output=csv",
     "2025": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRvD1Pv6nb645t9Tvba2XtnJ3Qtwx3RtYKFQcOQGeKw5VLcuXbDUdeK6q-K92mzX5dseZ6WIyDRPgI0/pub?output=csv",
 }
-
 DRIVE_COMPROVANTES_URL = "https://drive.google.com/drive/folders/14atPa1OiPet_ypVpptyUJ4blnEVM8ACT"
 
 ORDEM_MESES = [
@@ -135,11 +193,10 @@ def parse_blocos_csv(csv_text: str):
                     })
 
     df = pd.DataFrame(itens)
-    if not df.empty:
-        meses_presentes = [m for m in ORDEM_MESES if m in set(df["Mês"]) or m in saldos or m in totais]
-    else:
-        meses_presentes = [m for m in ORDEM_MESES if m in saldos or m in totais]
-
+    meses_presentes = [
+        m for m in ORDEM_MESES
+        if (not df.empty and m in set(df["Mês"])) or m in saldos or m in totais
+    ]
     return df, saldos, totais, meses_presentes
 
 
@@ -151,19 +208,31 @@ def carregar_dados_ano(ano: str):
     return parse_blocos_csv(resp.text)
 
 
-st.title("Portal da Transparência")
-st.caption("Prestação de contas sincronizada automaticamente com as planilhas CSV do Google Sheets.")
+# ==========================================
+# CABEÇALHO COM LOGO + TÍTULO + BIO
+# ==========================================
+col_logo, col_titulo = st.columns([1, 5], vertical_alignment="center")
+with col_logo:
+    if LOGO_PATH.exists():
+        st.image(str(LOGO_PATH), width=110)
+with col_titulo:
+    st.title(TITULO)
+    if INFO_EXTRA.strip():
+        st.caption(INFO_EXTRA)
+
+if BIO_FANBASE.strip():
+    st.markdown(f'<div class="bio-box">{BIO_FANBASE.strip()}</div>', unsafe_allow_html=True)
 
 col_top_a, col_top_b = st.columns([2, 1])
 with col_top_a:
     ano = st.radio("Ano de referência", ["2026", "2025"], horizontal=True)
 with col_top_b:
-    st.link_button("Comprovantes (Drive)", DRIVE_COMPROVANTES_URL, use_container_width=True)
+    st.link_button("Abrir comprovantes (Drive)", DRIVE_COMPROVANTES_URL, use_container_width=True)
 
 try:
     df, saldos, totais, meses_ano = carregar_dados_ano(ano)
 except Exception as exc:
-    st.error(f"Não foi possível carregar a planilha CSV de {ano}: {exc}")
+    st.error(f"Não foi possível carregar a planilha de {ano}: {exc}")
     st.stop()
 
 if df.empty and not saldos:
@@ -209,52 +278,33 @@ serie_rows = []
 saldo_acumulado = 0.0
 for m in meses_ano:
     sub = df[df["Mês"] == m] if not df.empty else pd.DataFrame()
-    if m in totais and totais[m]["ent"] is not None:
-        ent_m = totais[m]["ent"]
-    else:
-        ent_m = float(sub[sub["Tipo"] == "Entrada"]["Valor"].sum()) if not sub.empty else 0.0
-
-    if m in totais and totais[m]["sai"] is not None:
-        sai_m = totais[m]["sai"]
-    else:
-        sai_m = abs(float(sub[sub["Tipo"] == "Saída"]["Valor"].sum())) if not sub.empty else 0.0
-
+    ent_m = totais[m]["ent"] if (m in totais and totais[m]["ent"] is not None) else (
+        float(sub[sub["Tipo"] == "Entrada"]["Valor"].sum()) if not sub.empty else 0.0
+    )
+    sai_m = totais[m]["sai"] if (m in totais and totais[m]["sai"] is not None) else (
+        abs(float(sub[sub["Tipo"] == "Saída"]["Valor"].sum())) if not sub.empty else 0.0
+    )
     if m in saldos:
         saldo_acumulado = saldos[m]
     else:
         saldo_acumulado += ent_m - sai_m
-
-    serie_rows.append({
-        "Mês": m,
-        "Entradas": ent_m,
-        "Saídas": sai_m,
-        "Saldo": saldo_acumulado,
-    })
+    serie_rows.append({"Mês": m, "Entradas": ent_m, "Saídas": sai_m, "Saldo": saldo_acumulado})
 
 df_serie = pd.DataFrame(serie_rows)
 
 # Gráficos
 g1, g2 = st.columns(2)
-
 with g1:
     st.subheader("Entrada × Saída por mês")
     fig_bar = go.Figure()
-    fig_bar.add_trace(go.Bar(
-        x=df_serie["Mês"],
-        y=df_serie["Entradas"],
-        name="Entradas",
-        marker_color="#15803d",
-    ))
-    fig_bar.add_trace(go.Bar(
-        x=df_serie["Mês"],
-        y=df_serie["Saídas"],
-        name="Saídas",
-        marker_color="#b91c1c",
-    ))
+    fig_bar.add_trace(go.Bar(x=df_serie["Mês"], y=df_serie["Entradas"], name="Entradas", marker_color=COR_ENTRADA))
+    fig_bar.add_trace(go.Bar(x=df_serie["Mês"], y=df_serie["Saídas"], name="Saídas", marker_color=COR_SAIDA))
     fig_bar.update_layout(
         barmode="group",
         height=360,
         margin=dict(l=10, r=10, t=20, b=10),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
         yaxis_title="R$",
     )
@@ -268,11 +318,28 @@ with g2:
         y=df_serie["Saldo"],
         mode="lines+markers",
         name="Saldo",
-        line=dict(color="#111827", width=3),
+        line=dict(color=COR_LINHA_SALDO, width=3),
         fill="tozeroy",
-        fillcolor="rgba(17, 24, 39, 0.08)",
+        fillcolor="rgba(17, 17, 17, 0.08)",
     ))
     fig_line.update_layout(
+        height=360,
+        margin=dict(l=10, r=10, t=20, b=10),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        yaxis_title="R$",
+    )
+    st.plotly_chart(fig_line, use_container_width=True)
+
+# Tabela
+st.subheader("Extrato detalhado")
+if df_filt.empty:
+    st.info("Nenhum registro corresponde aos filtros selecionados.")
+else:
+    df_show = df_filt[["Mês", "Data", "Tipo", "Descrição", "Valor", "Comprovante"]].copy()
+    df_show["Valor"] = df_show["Valor"].apply(formatar_brl)
+    st.dataframe(df_show, use_container_width=True, hide_index=True)
+e.update_layout(
         height=360,
         margin=dict(l=10, r=10, t=20, b=10),
         yaxis_title="R$",
